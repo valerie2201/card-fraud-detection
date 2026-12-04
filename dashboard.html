@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card Fraud Detection Rules · Valerie Ingersin</title>
+<style>
+.viz-root{color-scheme:light;--surface-0:#f6f6f4;--surface-1:#ffffff;--text-primary:#191919;--text-secondary:#666666;--grid:#e6e6e3;
+ --series-1:#257de0;--series-2:#f47230;--muted:#c9c9c4;}
+@media (prefers-color-scheme:dark){.viz-root{color-scheme:dark;--surface-0:#111111;--surface-1:#191919;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#2c2c2c;
+ --series-1:#338ced;--series-2:#e76624;--muted:#4a4a4a;}}
+*{box-sizing:border-box}body{margin:0}
+.viz-root{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--surface-0);color:var(--text-primary);min-height:100vh;padding:28px 20px}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:15px;margin:0 0 2px}.sub{color:var(--text-secondary);margin:0 0 18px}
+.note{color:var(--text-secondary);font-size:12.5px;margin:4px 0 12px}
+.grid{display:grid;gap:14px}.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:14px}
+.two{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+.card{background:var(--surface-1);border-radius:12px;padding:16px 18px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.kpi .v{font-size:28px;font-weight:650;letter-spacing:-.5px}.kpi .l{color:var(--text-secondary);font-size:12.5px}
+.kpi .d{font-size:12px;color:var(--text-secondary);margin-top:4px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.ax text{fill:var(--text-secondary);font-size:11px}.ax line{stroke:var(--grid)}
+.lbl{fill:var(--text-primary);font-size:11.5px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--text-secondary);margin:6px 0 2px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid)}th{color:var(--text-secondary);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11.5px;background:var(--grid)}
+#tip{position:fixed;pointer-events:none;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--grid);border-radius:8px;padding:7px 9px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;z-index:9}
+.hit{fill:transparent;cursor:default}
+details{margin-top:8px}summary{cursor:pointer;color:var(--text-secondary);font-size:12.5px}
+footer{color:var(--text-secondary);font-size:12px;margin-top:18px}
+</style></head>
+<body><div class="viz-root"><div class="wrap">
+<h1>Card fraud detection rules</h1>
+<p class="sub">4 SQL rules scored 258,979 card transactions (Dec 2025 – May 2026). Version 2 caught <b id="h-vic"></b> of <b id="h-vt"></b> fraud victims with about <b id="h-apd"></b> alerts a day for an analyst to review.</p>
+
+<div class="grid kpis" id="kpis"></div>
+
+<div class="grid two">
+ <div class="card"><h2>Which fraud types the rules catch</h2><p class="note">Fraud transactions caught vs missed (version 2)</p>
+  <div class="legend"><span><i style="background:var(--series-1)"></i>Caught</span><span><i style="background:var(--muted)"></i>Missed</span></div>
+  <svg id="c-type" viewBox="0 0 480 190"></svg>
+  <details><summary>Show as table</summary><table id="t-type"></table></details></div>
+ <div class="card"><h2>Choosing the alert threshold</h2><p class="note">Higher threshold = fewer false alarms, but more fraud missed. Chosen: 50 points.</p>
+  <div class="legend"><span><i style="background:var(--series-1)"></i>Fraud caught (recall)</span><span><i style="background:var(--series-2)"></i>Alerts that were real fraud (precision)</span></div>
+  <svg id="c-th" viewBox="0 0 480 210"></svg>
+  <details><summary>Show as table</summary><table id="t-th"></table></details></div>
+ <div class="card"><h2>When fraud happens</h2><p class="note">Share of each group's transactions by hour of day. Fraud peaks at night, when cardholders sleep.</p>
+  <div class="legend"><span><i style="background:var(--series-2)"></i>Fraud</span><span><i style="background:var(--series-1)"></i>Normal</span></div>
+  <svg id="c-hr" viewBox="0 0 480 210"></svg></div>
+ <div class="card"><h2>What each rule adds</h2><p class="note">Transactions each rule flagged (a transaction needs 50+ points in total to become an alert)</p>
+  <table id="t-rule"></table>
+  <h2 style="margin-top:16px">Version 1 → version 2</h2><p class="note">V1's travel rule checked a customer's whole history, so the fraud trip itself made them look like a "traveller". V2 checks only the 30 days before.</p>
+  <table id="t-ver"></table></div>
+</div>
+
+<div class="card" style="margin-top:14px"><h2>Highest-risk alerts</h2><p class="note">What an analyst would review first</p><table id="t-al"></table></div>
+
+<footer>Data: synthetic transactions made with my own generator (no real customer data). Fraud patterns are based on common real-world schemes: card testing, account takeover, out-of-area spending. Rules and analysis by Valerie Ingersin. Python and SQL code written with an AI assistant.</footer>
+</div></div>
+<div id="tip"></div>
+<script>
+const D = {"r": {"total_txns": 258979, "fraud_txns": 157, "fraud_amount": 105478.24, "days": 181.99466435192153, "overall": {"alerts": 299, "caught": 119, "false_alarms": 180, "missed": 38, "precision": 0.398, "recall": 0.758, "fraud_amount_caught": 91395.52}, "by_rule": {"r1_card_testing": {"alerts": 45, "caught": 45, "false_alarms": 0, "missed": 112, "precision": 1.0, "recall": 0.287}, "r2_night_high_value": {"alerts": 115, "caught": 37, "false_alarms": 78, "missed": 120, "precision": 0.322, "recall": 0.236}, "r3_location": {"alerts": 655, "caught": 44, "false_alarms": 611, "missed": 113, "precision": 0.067, "recall": 0.28}, "r4_spike_velocity": {"alerts": 17064, "caught": 116, "false_alarms": 16948, "missed": 41, "precision": 0.007, "recall": 0.739}}, "by_fraud_type": {"card_testing": {"total": 67, "caught": 45}, "far_away_spree": {"total": 46, "caught": 44}, "account_takeover": {"total": 38, "caught": 30}, "quiet_fraud": {"total": 6, "caught": 0}}, "thresholds": [{"threshold": 20, "alerts": 6757, "caught": 129, "false_alarms": 6628, "missed": 28, "precision": 0.019, "recall": 0.822}, {"threshold": 30, "alerts": 1076, "caught": 122, "false_alarms": 954, "missed": 35, "precision": 0.113, "recall": 0.777}, {"threshold": 40, "alerts": 357, "caught": 119, "false_alarms": 238, "missed": 38, "precision": 0.333, "recall": 0.758}, {"threshold": 50, "alerts": 299, "caught": 119, "false_alarms": 180, "missed": 38, "precision": 0.398, "recall": 0.758}, {"threshold": 60, "alerts": 152, "caught": 71, "false_alarms": 81, "missed": 86, "precision": 0.467, "recall": 0.452}, {"threshold": 80, "alerts": 58, "caught": 25, "false_alarms": 33, "missed": 132, "precision": 0.431, "recall": 0.159}, {"threshold": 100, "alerts": 11, "caught": 9, "false_alarms": 2, "missed": 148, "precision": 0.818, "recall": 0.057}], "victims": 40, "victims_caught": 36, "alerts_per_day": 1.6, "false_alarms_by_category": {"electronics": 70, "jewelry": 26, "grocery": 24, "gas": 17, "online_retail": 15, "restaurant": 7}, "fraud_by_hour": {"0": 9, "1": 10, "2": 8, "3": 21, "4": 14, "5": 6, "7": 3, "8": 2, "9": 10, "10": 8, "11": 5, "12": 9, "13": 8, "14": 8, "16": 2, "17": 8, "18": 4, "19": 5, "20": 2, "21": 4, "22": 8, "23": 3}, "normal_by_hour": {"0": 4324, "1": 3888, "2": 3957, "3": 888, "4": 1470, "5": 2461, "6": 4096, "7": 6310, "8": 9117, "9": 12551, "10": 15914, "11": 19237, "12": 21632, "13": 26704, "14": 23360, "15": 21729, "16": 19122, "17": 15979, "18": 15756, "19": 9251, "20": 6349, "21": 4136, "22": 5772, "23": 4819}, "fraud_by_category": {"electronics": 26632.0, "jewelry": 23368.0, "gift_cards": 20391.0, "crypto_exchange": 12398.0, "restaurant": 10991.0, "grocery": 10860.0, "online_retail": 839.0}, "sample_alerts": [{"txn_id": "T0258850", "customer_id": "C00835", "ts": "2026-05-26 01:30:00", "amount": 553.62, "category": "gift_cards", "city": "Online", "risk_score": 140, "is_fraud": 1, "fraud_type": "card_testing"}, {"txn_id": "T0258843", "customer_id": "C00814", "ts": "2026-01-11 04:57:00", "amount": 1097.24, "category": "electronics", "city": "Online", "risk_score": 130, "is_fraud": 1, "fraud_type": "card_testing"}, {"txn_id": "T0258940", "customer_id": "C00123", "ts": "2026-02-15 03:34:00", "amount": 462.02, "category": "electronics", "city": "Montreal", "risk_score": 130, "is_fraud": 1, "fraud_type": "far_away_spree"}, {"txn_id": "T0258911", "customer_id": "C00555", "ts": "2026-05-12 00:05:00", "amount": 912.37, "category": "gift_cards", "city": "Online", "risk_score": 130, "is_fraud": 1, "fraud_type": "card_testing"}, {"txn_id": "T0258905", "customer_id": "C00967", "ts": "2026-01-23 03:53:00", "amount": 1000.48, "category": "electronics", "city": "Manila", "risk_score": 120, "is_fraud": 1, "fraud_type": "far_away_spree"}, {"txn_id": "T0258938", "customer_id": "C00123", "ts": "2026-02-15 02:48:00", "amount": 1474.43, "category": "jewelry", "city": "Montreal", "risk_score": 120, "is_fraud": 1, "fraud_type": "far_away_spree"}, {"txn_id": "T0258939", "customer_id": "C00123", "ts": "2026-02-15 03:00:00", "amount": 569.32, "category": "jewelry", "city": "Montreal", "risk_score": 120, "is_fraud": 1, "fraud_type": "far_away_spree"}, {"txn_id": "T0258965", "customer_id": "C00769", "ts": "2026-04-19 13:22:00", "amount": 753.42, "category": "jewelry", "city": "Miami", "risk_score": 110, "is_fraud": 1, "fraud_type": "far_away_spree"}, {"txn_id": "T0258887", "customer_id": "C00638", "ts": "2026-02-03 17:32:00", "amount": 735.3, "category": "grocery", "city": "Montreal", "risk_score": 100, "is_fraud": 1, "fraud_type": "far_away_spree"}, {"txn_id": "T0249183", "customer_id": "C00963", "ts": "2026-02-09 11:00:19", "amount": 498.1, "category": "electronics", "city": "Bucharest", "risk_score": 100, "is_fraud": 0, "fraud_type": ""}, {"txn_id": "T0074130", "customer_id": "C00284", "ts": "2026-03-12 17:13:45", "amount": 558.61, "category": "jewelry", "city": "Vancouver", "risk_score": 100, "is_fraud": 0, "fraud_type": ""}, {"txn_id": "T0049995", "customer_id": "C00184", "ts": "2025-12-07 13:35:42", "amount": 60.53, "category": "grocery", "city": "Bucharest", "risk_score": 90, "is_fraud": 0, "fraud_type": ""}]}, "v1": {"overall": {"alerts": 184, "caught": 92, "false_alarms": 92, "missed": 65, "precision": 0.5, "recall": 0.586, "fraud_amount_caught": 72540.44}, "victims_caught": 31, "alerts_per_day": 1.0}};
+const r = D.r, v1 = D.v1, O = r.overall;
+const $ = id => document.getElementById(id), pct = x => Math.round(x*100)+'%', money = x => '$'+Math.round(x).toLocaleString('en-CA');
+const tip = $('tip');
+function hover(el, html){ el.addEventListener('mousemove', e=>{tip.innerHTML=html;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-220)+'px';tip.style.top=(e.clientY+14)+'px'}); el.addEventListener('mouseleave',()=>tip.style.display='none'); }
+const S = (tag, a, p) => { const e=document.createElementNS('http://www.w3.org/2000/svg',tag); for(const k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e; };
+
+$('h-vic').textContent=r.victims_caught; $('h-vt').textContent=r.victims; $('h-apd').textContent=r.alerts_per_day;
+[[r.victims_caught+' / '+r.victims,'fraud victims caught',pct(r.victims_caught/r.victims)+' of victims (v1: '+v1.victims_caught+')'],
+ [pct(O.recall),'fraud transactions caught',O.caught+' of '+r.fraud_txns+' (v1: '+pct(v1.overall.recall)+')'],
+ [money(O.fraud_amount_caught),'fraud dollars stopped','of '+money(r.fraud_amount)+' total'],
+ [String(r.alerts_per_day),'alerts per day',O.alerts+' alerts in 6 months'],
+ [pct(O.precision),'alerts that were real fraud',Math.round(O.precision*10)+' in 10 alerts are fraud']
+].forEach(([v,l,d])=>{$('kpis').insertAdjacentHTML('beforeend',`<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div><div class="d">${d}</div></div>`)});
+
+// fraud type: horizontal stacked bars caught | missed
+(()=>{ const names={card_testing:'Card testing',account_takeover:'Account takeover',far_away_spree:'Out-of-area spree',quiet_fraud:'Quiet fraud (looks normal)'};
+ const rows=Object.entries(r.by_fraud_type), svg=$('c-type'), L=150, W=480-L-40, max=Math.max(...rows.map(x=>x[1].total));
+ rows.forEach(([k,v],i)=>{ const y=10+i*44, wc=W*v.caught/max, wm=W*(v.total-v.caught)/max;
+  S('text',{x:L-10,y:y+16,'text-anchor':'end',class:'lbl'},svg).textContent=names[k]||k;
+  if(wc>0) S('rect',{x:L,y,width:wc,height:24,rx:4,fill:'var(--series-1)'},svg);
+  if(wm>0) S('rect',{x:L+wc+(wc>0?2:0),y,width:Math.max(wm-(wc>0?2:0),1),height:24,rx:4,fill:'var(--muted)'},svg);
+  S('text',{x:L+wc+wm+6,y:y+16,class:'lbl'},svg).textContent=pct(v.caught/v.total);
+  const h=S('rect',{x:0,y:y-6,width:480,height:36,class:'hit'},svg); hover(h,`<b>${names[k]||k}</b><br>${v.caught} caught · ${v.total-v.caught} missed · ${v.total} total`); });
+ $('t-type').innerHTML='<tr><th>Fraud type</th><th class=n>Total</th><th class=n>Caught</th><th class=n>Missed</th></tr>'+rows.map(([k,v])=>`<tr><td>${names[k]||k}</td><td class=n>${v.total}</td><td class=n>${v.caught}</td><td class=n>${v.total-v.caught}</td></tr>`).join('');
+})();
+
+function lineChart(svg, xs, series, opts){ const L=40,R=470,T=10,B=180, x=i=>L+(R-L)*i/(xs.length-1), y=v=>B-(B-T)*v/opts.max;
+ for(let g=0; g<=4; g++){ const v=opts.max*g/4, gy=y(v); const ax=S('g',{class:'ax'},svg); S('line',{x1:L,x2:R,y1:gy,y2:gy},ax); S('text',{x:L-6,y:gy+4,'text-anchor':'end'},ax).textContent=opts.fmt(v); }
+ xs.forEach((xv,i)=>{ if(opts.tick(i)) S('text',{x:x(i),y:B+16,'text-anchor':'middle',class:'ax',fill:'var(--text-secondary)','font-size':11},svg).textContent=opts.xlab(xv); });
+ if(opts.mark!=null){ const i=xs.indexOf(opts.mark); S('line',{x1:x(i),x2:x(i),y1:T,y2:B,stroke:'var(--text-secondary)','stroke-dasharray':'3 3'},svg); S('text',{x:x(i)+4,y:T+10,fill:'var(--text-secondary)','font-size':11},svg).textContent='chosen'; }
+ series.forEach(s=>{ S('path',{d:s.v.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join(''),fill:'none',stroke:s.c,'stroke-width':2,'stroke-linejoin':'round'},svg);
+  if(opts.dots) s.v.forEach((v,i)=>S('circle',{cx:x(i),cy:y(v),r:4,fill:s.c,stroke:'var(--surface-1)','stroke-width':2},svg)); });
+ const cross=S('line',{y1:T,y2:B,stroke:'var(--text-secondary)','stroke-width':1,opacity:0},svg);
+ xs.forEach((xv,i)=>{ const w=(R-L)/(xs.length-1); const h=S('rect',{x:x(i)-w/2,y:T,width:w,height:B-T,class:'hit'},svg);
+  h.addEventListener('mouseenter',()=>{cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('opacity',.5)}); h.addEventListener('mouseleave',()=>cross.setAttribute('opacity',0));
+  hover(h, `<b>${opts.xlab(xv,true)}</b><br>`+series.map(s=>`${s.n}: ${opts.fmt(s.v[i],true)}`).join('<br>')+(opts.extra?opts.extra(i):'')); });
+}
+// thresholds
+(()=>{ const t=r.thresholds; lineChart($('c-th'), t.map(z=>z.threshold), [{n:'Recall',c:'var(--series-1)',v:t.map(z=>z.recall)},{n:'Precision',c:'var(--series-2)',v:t.map(z=>z.precision)}],
+  {max:1,fmt:v=>pct(v),tick:()=>true,xlab:(v,full)=>full?'Threshold '+v+' points':v,dots:true,mark:50,extra:i=>`<br>Alerts: ${t[i].alerts} (${t[i].false_alarms} false)`});
+ $('t-th').innerHTML='<tr><th class=n>Threshold</th><th class=n>Alerts</th><th class=n>Caught</th><th class=n>False alarms</th><th class=n>Recall</th><th class=n>Precision</th></tr>'+t.map(z=>`<tr><td class=n>${z.threshold}</td><td class=n>${z.alerts}</td><td class=n>${z.caught}</td><td class=n>${z.false_alarms}</td><td class=n>${pct(z.recall)}</td><td class=n>${pct(z.precision)}</td></tr>`).join('');
+})();
+// hours
+(()=>{ const hrs=[...Array(24).keys()], f=hrs.map(h=>r.fraud_by_hour[h]||0), n=hrs.map(h=>r.normal_by_hour[h]||0), sf=f.reduce((a,b)=>a+b), sn=n.reduce((a,b)=>a+b);
+ const fs=f.map(v=>v/sf), ns=n.map(v=>v/sn), mx=Math.ceil(Math.max(...fs,...ns)*25)/25;
+ lineChart($('c-hr'), hrs, [{n:'Fraud',c:'var(--series-2)',v:fs},{n:'Normal',c:'var(--series-1)',v:ns}], {max:mx,fmt:v=>(v*100).toFixed(0)+'%',tick:i=>i%3==0,xlab:(h,full)=>full?h+':00–'+h+':59':h+'h'});
+})();
+// rules + versions
+(()=>{ const names={r1_card_testing:'R1 Card testing',r2_night_high_value:'R2 Night-time big buy',r3_location:'R3 Location / travel',r4_spike_velocity:'R4 Spend spike / speed'};
+ $('t-rule').innerHTML='<tr><th>Rule</th><th class=n>Flagged</th><th class=n>Real fraud</th><th class=n>Precision</th></tr>'+Object.entries(r.by_rule).map(([k,v])=>`<tr><td>${names[k]}</td><td class=n>${v.alerts.toLocaleString()}</td><td class=n>${v.caught}</td><td class=n>${pct(v.precision)}</td></tr>`).join('');
+ const a=v1.overall;
+ $('t-ver').innerHTML=`<tr><th></th><th class=n>V1</th><th class=n>V2</th></tr>
+ <tr><td>Victims caught</td><td class=n>${v1.victims_caught} / ${r.victims}</td><td class=n>${r.victims_caught} / ${r.victims}</td></tr>
+ <tr><td>Fraud transactions caught</td><td class=n>${pct(a.recall)}</td><td class=n>${pct(O.recall)}</td></tr>
+ <tr><td>Alerts per day</td><td class=n>${v1.alerts_per_day}</td><td class=n>${r.alerts_per_day}</td></tr>
+ <tr><td>Alerts that were fraud</td><td class=n>${pct(a.precision)}</td><td class=n>${pct(O.precision)}</td></tr>`;
+})();
+$('t-al').innerHTML='<tr><th>Transaction</th><th>Date</th><th class=n>Amount</th><th>Category</th><th>Place</th><th class=n>Score</th><th>Outcome</th></tr>'+r.sample_alerts.map(a=>`<tr><td>${a.txn_id}</td><td>${a.ts.slice(0,16)}</td><td class=n>${money(a.amount)}</td><td>${a.category.replace('_',' ')}</td><td>${a.city}</td><td class=n>${a.risk_score}</td><td><span class=tag>${a.is_fraud?'Fraud · '+a.fraud_type.replace(/_/g,' '):'False alarm'}</span></td></tr>`).join('');
+</script></body></html>

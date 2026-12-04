@@ -1,0 +1,336 @@
+{
+ "total_txns": 258979,
+ "fraud_txns": 157,
+ "fraud_amount": 105478.24,
+ "days": 181.99466435192153,
+ "overall": {
+  "alerts": 299,
+  "caught": 119,
+  "false_alarms": 180,
+  "missed": 38,
+  "precision": 0.398,
+  "recall": 0.758,
+  "fraud_amount_caught": 91395.52
+ },
+ "by_rule": {
+  "r1_card_testing": {
+   "alerts": 45,
+   "caught": 45,
+   "false_alarms": 0,
+   "missed": 112,
+   "precision": 1.0,
+   "recall": 0.287
+  },
+  "r2_night_high_value": {
+   "alerts": 115,
+   "caught": 37,
+   "false_alarms": 78,
+   "missed": 120,
+   "precision": 0.322,
+   "recall": 0.236
+  },
+  "r3_location": {
+   "alerts": 655,
+   "caught": 44,
+   "false_alarms": 611,
+   "missed": 113,
+   "precision": 0.067,
+   "recall": 0.28
+  },
+  "r4_spike_velocity": {
+   "alerts": 17064,
+   "caught": 116,
+   "false_alarms": 16948,
+   "missed": 41,
+   "precision": 0.007,
+   "recall": 0.739
+  }
+ },
+ "by_fraud_type": {
+  "card_testing": {
+   "total": 67,
+   "caught": 45
+  },
+  "far_away_spree": {
+   "total": 46,
+   "caught": 44
+  },
+  "account_takeover": {
+   "total": 38,
+   "caught": 30
+  },
+  "quiet_fraud": {
+   "total": 6,
+   "caught": 0
+  }
+ },
+ "thresholds": [
+  {
+   "threshold": 20,
+   "alerts": 6757,
+   "caught": 129,
+   "false_alarms": 6628,
+   "missed": 28,
+   "precision": 0.019,
+   "recall": 0.822
+  },
+  {
+   "threshold": 30,
+   "alerts": 1076,
+   "caught": 122,
+   "false_alarms": 954,
+   "missed": 35,
+   "precision": 0.113,
+   "recall": 0.777
+  },
+  {
+   "threshold": 40,
+   "alerts": 357,
+   "caught": 119,
+   "false_alarms": 238,
+   "missed": 38,
+   "precision": 0.333,
+   "recall": 0.758
+  },
+  {
+   "threshold": 50,
+   "alerts": 299,
+   "caught": 119,
+   "false_alarms": 180,
+   "missed": 38,
+   "precision": 0.398,
+   "recall": 0.758
+  },
+  {
+   "threshold": 60,
+   "alerts": 152,
+   "caught": 71,
+   "false_alarms": 81,
+   "missed": 86,
+   "precision": 0.467,
+   "recall": 0.452
+  },
+  {
+   "threshold": 80,
+   "alerts": 58,
+   "caught": 25,
+   "false_alarms": 33,
+   "missed": 132,
+   "precision": 0.431,
+   "recall": 0.159
+  },
+  {
+   "threshold": 100,
+   "alerts": 11,
+   "caught": 9,
+   "false_alarms": 2,
+   "missed": 148,
+   "precision": 0.818,
+   "recall": 0.057
+  }
+ ],
+ "victims": 40,
+ "victims_caught": 36,
+ "alerts_per_day": 1.6,
+ "false_alarms_by_category": {
+  "electronics": 70,
+  "jewelry": 26,
+  "grocery": 24,
+  "gas": 17,
+  "online_retail": 15,
+  "restaurant": 7
+ },
+ "fraud_by_hour": {
+  "0": 9,
+  "1": 10,
+  "2": 8,
+  "3": 21,
+  "4": 14,
+  "5": 6,
+  "7": 3,
+  "8": 2,
+  "9": 10,
+  "10": 8,
+  "11": 5,
+  "12": 9,
+  "13": 8,
+  "14": 8,
+  "16": 2,
+  "17": 8,
+  "18": 4,
+  "19": 5,
+  "20": 2,
+  "21": 4,
+  "22": 8,
+  "23": 3
+ },
+ "normal_by_hour": {
+  "0": 4324,
+  "1": 3888,
+  "2": 3957,
+  "3": 888,
+  "4": 1470,
+  "5": 2461,
+  "6": 4096,
+  "7": 6310,
+  "8": 9117,
+  "9": 12551,
+  "10": 15914,
+  "11": 19237,
+  "12": 21632,
+  "13": 26704,
+  "14": 23360,
+  "15": 21729,
+  "16": 19122,
+  "17": 15979,
+  "18": 15756,
+  "19": 9251,
+  "20": 6349,
+  "21": 4136,
+  "22": 5772,
+  "23": 4819
+ },
+ "fraud_by_category": {
+  "electronics": 26632.0,
+  "jewelry": 23368.0,
+  "gift_cards": 20391.0,
+  "crypto_exchange": 12398.0,
+  "restaurant": 10991.0,
+  "grocery": 10860.0,
+  "online_retail": 839.0
+ },
+ "sample_alerts": [
+  {
+   "txn_id": "T0258850",
+   "customer_id": "C00835",
+   "ts": "2026-05-26 01:30:00",
+   "amount": 553.62,
+   "category": "gift_cards",
+   "city": "Online",
+   "risk_score": 140,
+   "is_fraud": 1,
+   "fraud_type": "card_testing"
+  },
+  {
+   "txn_id": "T0258843",
+   "customer_id": "C00814",
+   "ts": "2026-01-11 04:57:00",
+   "amount": 1097.24,
+   "category": "electronics",
+   "city": "Online",
+   "risk_score": 130,
+   "is_fraud": 1,
+   "fraud_type": "card_testing"
+  },
+  {
+   "txn_id": "T0258940",
+   "customer_id": "C00123",
+   "ts": "2026-02-15 03:34:00",
+   "amount": 462.02,
+   "category": "electronics",
+   "city": "Montreal",
+   "risk_score": 130,
+   "is_fraud": 1,
+   "fraud_type": "far_away_spree"
+  },
+  {
+   "txn_id": "T0258911",
+   "customer_id": "C00555",
+   "ts": "2026-05-12 00:05:00",
+   "amount": 912.37,
+   "category": "gift_cards",
+   "city": "Online",
+   "risk_score": 130,
+   "is_fraud": 1,
+   "fraud_type": "card_testing"
+  },
+  {
+   "txn_id": "T0258905",
+   "customer_id": "C00967",
+   "ts": "2026-01-23 03:53:00",
+   "amount": 1000.48,
+   "category": "electronics",
+   "city": "Manila",
+   "risk_score": 120,
+   "is_fraud": 1,
+   "fraud_type": "far_away_spree"
+  },
+  {
+   "txn_id": "T0258938",
+   "customer_id": "C00123",
+   "ts": "2026-02-15 02:48:00",
+   "amount": 1474.43,
+   "category": "jewelry",
+   "city": "Montreal",
+   "risk_score": 120,
+   "is_fraud": 1,
+   "fraud_type": "far_away_spree"
+  },
+  {
+   "txn_id": "T0258939",
+   "customer_id": "C00123",
+   "ts": "2026-02-15 03:00:00",
+   "amount": 569.32,
+   "category": "jewelry",
+   "city": "Montreal",
+   "risk_score": 120,
+   "is_fraud": 1,
+   "fraud_type": "far_away_spree"
+  },
+  {
+   "txn_id": "T0258965",
+   "customer_id": "C00769",
+   "ts": "2026-04-19 13:22:00",
+   "amount": 753.42,
+   "category": "jewelry",
+   "city": "Miami",
+   "risk_score": 110,
+   "is_fraud": 1,
+   "fraud_type": "far_away_spree"
+  },
+  {
+   "txn_id": "T0258887",
+   "customer_id": "C00638",
+   "ts": "2026-02-03 17:32:00",
+   "amount": 735.3,
+   "category": "grocery",
+   "city": "Montreal",
+   "risk_score": 100,
+   "is_fraud": 1,
+   "fraud_type": "far_away_spree"
+  },
+  {
+   "txn_id": "T0249183",
+   "customer_id": "C00963",
+   "ts": "2026-02-09 11:00:19",
+   "amount": 498.1,
+   "category": "electronics",
+   "city": "Bucharest",
+   "risk_score": 100,
+   "is_fraud": 0,
+   "fraud_type": ""
+  },
+  {
+   "txn_id": "T0074130",
+   "customer_id": "C00284",
+   "ts": "2026-03-12 17:13:45",
+   "amount": 558.61,
+   "category": "jewelry",
+   "city": "Vancouver",
+   "risk_score": 100,
+   "is_fraud": 0,
+   "fraud_type": ""
+  },
+  {
+   "txn_id": "T0049995",
+   "customer_id": "C00184",
+   "ts": "2025-12-07 13:35:42",
+   "amount": 60.53,
+   "category": "grocery",
+   "city": "Bucharest",
+   "risk_score": 90,
+   "is_fraud": 0,
+   "fraud_type": ""
+  }
+ ]
+}
